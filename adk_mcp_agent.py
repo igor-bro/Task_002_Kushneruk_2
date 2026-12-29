@@ -1,4 +1,4 @@
-"""Крок 6. ADK-агент + MCP через McpToolset (опційний бонус).
+"""Опційний ADK-агент + MCP через McpToolset.
 
 Той самий mcp_server.py. ADK сам піднімає stdio-сервер і проксіює tools.
 tool_filter = allowlist (без save_report).
@@ -116,7 +116,7 @@ def main() -> None:
 
     if root_agent is None:
         print("google-adk не встановлено. pip install google-adk litellm")
-        print("Обов'язкова інтеграція MCP — langchain_mcp_agent.py (крок 7).")
+        print("Основна інтеграція MCP — langchain_mcp_agent.py.")
         sys.exit(0)
 
     query = "Знайди через search_web інформацію про CrewAI і коротко підсумуй."

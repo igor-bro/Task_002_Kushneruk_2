@@ -1,10 +1,10 @@
 """Три рівні захисту Research & Report MAS.
 
-    input_guardrail  — injection detection + max length (ASI01)
-    tool_guardrail   — allowlist per agent + args + rate limit (ASI02/ASI03)
-    output_guardrail — PII redaction: email, phone (LLM02)
+    input_guardrail  — injection detection + max length
+    tool_guardrail   — allowlist per agent + args + rate limit
+    output_guardrail — PII redaction: email, phone
 
-Ключове обмеження варіанту 2: researcher НЕ має save_report.
+Ключове обмеження: researcher НЕ має save_report.
 
 Самоперевірка:  python guardrails.py
 """

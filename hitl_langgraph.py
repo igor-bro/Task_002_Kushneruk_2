@@ -1,4 +1,4 @@
-"""HITL для ризикового tool save_report (Варіант 2).
+"""HITL для ризикового tool save_report.
 
 Граф зупиняється на interrupt() перед збереженням звіту.
 Потрібні: checkpointer + thread_id у config.

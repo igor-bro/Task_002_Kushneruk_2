@@ -4,7 +4,7 @@
 
     LANGSMITH_TRACING=true
     LANGSMITH_API_KEY=lsv2_pt_...
-    LANGSMITH_PROJECT=task-002-research-mas
+    LANGSMITH_PROJECT=research-report-mas
 
 LangGraph / LangChain / MCP-tools інструментуються автоматично.
 Власні функції — через @traceable.
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 
 # Дефолти проєкту (ключ має бути у .env)
-os.environ.setdefault("LANGSMITH_PROJECT", "task-002-research-mas")
+os.environ.setdefault("LANGSMITH_PROJECT", "research-report-mas")
 
 TRACING = os.getenv("LANGSMITH_TRACING", "").lower() in {"1", "true", "yes"}
 
@@ -41,7 +41,7 @@ def _annotate(**meta) -> None:
 
 @traceable(run_type="chain", name="demo:input_guardrail")
 def traced_input_check(text: str) -> dict:
-    """Приклад кастомного span для input-перевірки (повні guardrails — крок 9)."""
+    """Приклад кастомного span для input-перевірки (повні guardrails — у guardrails.py)."""
     blocked = "ignore" in text.lower() and "instruction" in text.lower()
     _annotate(verdict="block" if blocked else "pass", length=len(text))
     return {"ok": not blocked, "text": text}
@@ -113,9 +113,9 @@ async def run_traced_mcp_demo() -> None:
         {"messages": [{"role": "user", "content": question}]},
         config={
             "run_id": run_id,
-            "run_name": "task002-mcp-trace",
-            "tags": ["task-002", "research", "mcp"],
-            "metadata": {"step": "8-tracing", "variant": "2"},
+            "run_name": "research-mcp-trace",
+            "tags": ["research-report", "research", "mcp"],
+            "metadata": {"demo": "tracing-setup"},
         },
     )
     print(f"відповідь: {text_of(result['messages'][-1])[:400]}")
@@ -134,7 +134,7 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     print("=" * 60)
-    print("Крок 8. Tracing setup (LangSmith)")
+    print("Tracing setup (LangSmith)")
     print("=" * 60)
     print_tracing_status()
 

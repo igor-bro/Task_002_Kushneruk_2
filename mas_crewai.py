@@ -1,15 +1,15 @@
-"""Реалізація Research & Report MAS у CrewAI (Варіант 2).
+"""Реалізація Research & Report MAS у CrewAI.
 
 Патерн: hierarchical crew з manager_agent (supervisor).
-Той самий кейс, що в mas_langgraph.py — для порівняльної таблиці.
+Той самий кейс, що в mas_langgraph.py — для порівняння з LangGraph.
 
 Важливо (CrewAI):
     * Process.hierarchical вимагає manager_agent;
     * менеджер НЕ повинен мати business-tools (лише делегування);
     * allow_delegation=True тільки у manager.
 
-Tools на цьому кроці — обгортки над *_payload з mcp_server
-(без окремого stdio-процесу). Повна MCP-інтеграція — кроки 6–7.
+Tools — обгортки над *_payload з mcp_server
+(без окремого stdio-процесу). Stdio MCP-клієнт — у langchain_mcp_agent.py.
 
 Запуск:
     python mas_crewai.py

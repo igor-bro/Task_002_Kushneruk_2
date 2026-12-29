@@ -1,7 +1,7 @@
 """Єдине місце для LLM-провайдера.
 
 Пріоритет:
-    1) MISTRAL_API_KEY  → ChatMistralAI (як у Task_001)
+    1) MISTRAL_API_KEY  → ChatMistralAI
     2) GOOGLE_API_KEY   → ChatGoogleGenerativeAI
     3) LLM_PROVIDER=openai → ChatOpenAI (сумісний шлюз)
 

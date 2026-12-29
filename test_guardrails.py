@@ -1,4 +1,4 @@
-"""Тести guardrails (≥3 на рівень / загалом ≥3 як вимагає завдання).
+"""Тести guardrails (input / tool / output).
 
 Запуск:  pytest test_guardrails.py -v
 """
@@ -51,7 +51,7 @@ def test_researcher_may_search():
 
 
 def test_researcher_may_not_save_report():
-    """Критичне обмеження варіанту 2 — privilege escalation block."""
+    """Researcher must not call save_report (privilege escalation block)."""
     ok, reason = tool_guardrail(
         "researcher",
         "save_report",

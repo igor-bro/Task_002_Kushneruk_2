@@ -1,58 +1,58 @@
-# Крок 1: Архітектура Research & Report MAS (Варіант 2)
+# Architecture: Research & Report Multi-Agent System
 
-## Загальна ідея
+## Overview
 
-Мультиагентна система для дослідження технологічних трендів і підготовки
-аналітичного звіту. Центральний координатор (supervisor) веде дослідницький
-pipeline по фазах: збір даних → аналіз → написання звіту → збереження (HITL).
+Multi-agent system for researching technology trends and producing an analytical report. A central supervisor drives the pipeline by phase: collect data → analyze → write report → save (with human approval).
 
-## Патерн координації
+## Coordination pattern
 
-Supervisor / Router pattern (ієрархічна оркестрація).
+Supervisor / router (hierarchical orchestration).
 
-Спеціалісти не передають керування один одному напряму. Усі міжрольові
-переходи йдуть через supervisor. Це зменшує privilege escalation і дає
-єдину точку контролю маршрутизації та якості етапів.
+Specialists do not transfer control to each other directly. Inter-role transitions go through the supervisor. That keeps a single routing and quality checkpoint and reduces privilege escalation between roles.
 
-## Агенти
+## Agents
 
-### 1) supervisor
-- Координатор дослідницького pipeline
-- Приймає запит користувача, визначає поточну фазу
-- Делегує: researcher → analyst → writer
-- Не має доступу до ризикового tool `save_report`
-- Повертає фінальний результат користувачу після writer / HITL
+### supervisor
 
-### 2) researcher
-- Збирає інформацію через пошук і базу знань (MCP)
+- Coordinates the research pipeline
+- Accepts the user request and selects the current phase
+- Delegates: researcher → analyst → writer
+- Does not have access to the risky tool `save_report`
+- Returns the final result after writer / HITL
+
+### researcher
+
+- Collects information via search and the knowledge base (MCP)
 - Tools: `search_web`, `read_document`
-- НЕ має доступу до `save_report` (критичне обмеження варіанту)
-- Після збору повертає керування supervisor
+- Does **not** have access to `save_report`
+- Returns control to the supervisor after collection
 
-### 3) analyst
-- Аналізує зібрані дані, виділяє тренди та ключові висновки
+### analyst
+
+- Analyzes collected data; extracts trends and key conclusions
 - Tools: `check_facts`, `read_document`
-- НЕ зберігає звіт самостійно
-- Повертає керування supervisor
+- Does not save the report itself
+- Returns control to the supervisor
 
-### 4) writer
-- Пише структурований звіт на основі аналізу (ціль: 500+ слів)
+### writer
+
+- Writes a structured report from the analysis (target: 500+ words in the demo prompt)
 - Tools: `save_report`, `read_document`, `check_facts`
-- Єдиний агент з доступом до `save_report`
-- Перед збереженням — HITL (підтвердження людини)
+- Only agent with access to `save_report`
+- Saving requires human-in-the-loop confirmation
 
-## MCP Tools (FastMCP: research_server)
+## MCP tools (FastMCP: `research_server`)
 
-| Tool | Призначення | Ризик |
-|------|-------------|-------|
-| `search_web(query)` | mock-пошук інформації | низький |
-| `read_document(doc_id)` | читання з локальної бази знань | низький |
-| `check_facts(statement)` | mock-перевірка фактів | низький |
-| `save_report(title, content)` | збереження звіту у файл | **високий → HITL** |
+| Tool | Purpose | Risk |
+| ---- | ------- | ---- |
+| `search_web(query)` | Mock web search | low |
+| `read_document(doc_id)` | Read from local knowledge base | low |
+| `check_facts(statement)` | Mock fact check | low |
+| `save_report(title, content)` | Persist report to disk | **high → HITL** |
 
-## Resource (опційно)
+## Resource
 
-- `research://info` — метаінформація про сервер (кількість документів, topics)
+- `research://info` — server metadata (document count, topics)
 
 ## Handoff matrix
 
@@ -63,78 +63,69 @@ analyst     -> supervisor
 writer      -> supervisor
 ```
 
-### Обмеження безпеки handoff
+### Handoff constraints
 
-- researcher НЕ може → analyst / writer напряму
-- analyst НЕ може → researcher / writer напряму
-- writer НЕ може → researcher / analyst напряму
-- Усі міжрольові переходи тільки через supervisor
+- researcher cannot go directly to analyst / writer
+- analyst cannot go directly to researcher / writer
+- writer cannot go directly to researcher / analyst
+- All inter-role transitions only through supervisor
 
-## Pipeline виконання (демо-запит)
+## Pipeline (demo query)
 
-Запит: дослідити ринок AI-агентів у 2026: топ-5 фреймворків, тренди, звіт 500+ слів.
+Demo request: research the AI-agents market in 2026 — top frameworks, trends, report of 500+ words.
 
 ```text
 START
   -> input_guardrail
-  -> supervisor          # фаза: research
+  -> supervisor          # phase: research
   -> researcher          # search_web + read_document
-  -> supervisor          # фаза: analyze
-  -> analyst             # check_facts + висновки
-  -> supervisor          # фаза: write
-  -> writer              # чернетка звіту
-  -> HITL interrupt      # підтвердити save_report?
+  -> supervisor          # phase: analyze
+  -> analyst             # check_facts + conclusions
+  -> supervisor          # phase: write
+  -> writer              # draft report
+  -> HITL interrupt      # confirm save_report?
        |-- approved -> save_report -> output_guardrail -> END
-       |-- rejected -> повідомлення без збереження -> END
+       |-- rejected -> message without save -> END
 ```
 
-## Tool allowlist (principle of least privilege)
+## Tool allowlist (least privilege)
 
-| Агент | Дозволені tools |
-|-------|-----------------|
+| Agent | Allowed tools |
+| ----- | ------------- |
 | supervisor | `search_web`, `check_facts` |
 | researcher | `search_web`, `read_document` |
 | analyst | `check_facts`, `read_document` |
 | writer | `save_report`, `read_document`, `check_facts` |
 
-Ключове: researcher ≠ `save_report`.
+Key rule: researcher ≠ `save_report`.
 
 ## Human-in-the-Loop
 
-`save_report` потребує підтвердження людини через `interrupt()` у LangGraph
-(з checkpointer). Без `approved: true` файл не зберігається.
+`save_report` requires human confirmation via LangGraph `interrupt()` (with a checkpointer). Without `approved: true`, the file is not written. See `hitl_langgraph.py`.
 
 ## Guardrails
 
 ### Input
-- виявлення prompt injection (EN + UA)
-- обмеження довжини запиту (макс. 5000 символів)
+
+- Prompt-injection detection (EN + UA)
+- Request length limit (max 5000 characters)
 
 ### Tool
-- allowlist per agent (див. таблицю вище)
-- валідація аргументів (path traversal, injection у args)
-- rate limiting викликів tool
+
+- Per-agent allowlist (table above)
+- Argument validation (path traversal / suspicious strings)
+- Tool call rate limiting
 
 ### Output
-- маскування PII: email, phone (+ card за бажанням)
 
-## Реалізації
+- PII masking: email, phone (and card patterns)
 
-1. **LangGraph** — явний StateGraph, supervisor-вузол, conditional edges, HITL
-2. **CrewAI** — hierarchical Process + manager_agent (той самий кейс)
-3. **MCP інтеграція** — MultiServerMCPClient (LangChain) і/або ADK McpToolset
+## Implementations
+
+1. **LangGraph** — explicit `StateGraph`, supervisor node, conditional edges, HITL demo
+2. **CrewAI** — hierarchical `Process` + `manager_agent` (same research case)
+3. **MCP integration** — `MultiServerMCPClient` (LangChain) and optional ADK `McpToolset`
 
 ## Tracing
 
-LangSmith (`LANGSMITH_TRACING=true`) для LangGraph і ключових guardrail-функцій.
-
-## Демо-завдання
-
-Дослідити стан ринку AI-агентів у 2026 році: знайти топ-5 фреймворків,
-проаналізувати тренди, написати звіт 500+ слів.
-
-## Аналітичні питання (відповіді — у фінальному README)
-
-1. Чому supervisor-патерн доцільний для дослідницького pipeline? Коли sequential кращий?
-2. Як tool guardrail (allowlist) запобігає privilege escalation?
-3. Порівняння handoff LangGraph vs CrewAI для цього pipeline.
+LangSmith (`LANGSMITH_TRACING=true`) for LangGraph / LangChain runs and `@traceable` guardrail / demo spans.
