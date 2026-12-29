@@ -1,6 +1,6 @@
 """Мінімальна обгортка над LangSmith REST для посилання на trace.
 
-Повний звіт вартості — опційно; для практичної достатньо URL + run_id.
+Повний cost report опційний; для демо достатньо URL + run_id.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ load_dotenv(".env")
 TRACING = os.getenv("LANGSMITH_TRACING", "").lower() in {"1", "true", "yes"}
 UI = "https://smith.langchain.com"
 KEY = os.getenv("LANGSMITH_API_KEY", "")
-PROJECT = os.getenv("LANGSMITH_PROJECT", "task-002-research-mas")
+PROJECT = os.getenv("LANGSMITH_PROJECT", "research-report-mas")
 
 
 def trace_url(run_id) -> str | None:

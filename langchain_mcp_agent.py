@@ -1,4 +1,4 @@
-"""Крок 7. Інтеграція MCP tools у LangChain через MultiServerMCPClient.
+"""Інтеграція MCP tools у LangChain через MultiServerMCPClient.
 
 Той самий mcp_server.py (research_server) піднімається через stdio.
 Агент отримує звичайні LangChain-tools і не знає, що за ними MCP.
@@ -29,7 +29,7 @@ MCP_SERVERS: dict[str, Any] = {
     }
 }
 
-# Для демо без HITL не даємо save_report (ризиковий tool — крок 11)
+# Для демо без HITL не даємо save_report (ризиковий tool — див. hitl_langgraph.py)
 SAFE_TOOL_FILTER = {"search_web", "read_document", "check_facts"}
 
 
@@ -94,7 +94,7 @@ async def main() -> None:
 
     _safe_print("\n" + "=" * 60)
     _safe_print("MCP інтеграція OK: discovery + call_tool через MultiServerMCPClient")
-    _safe_print("save_report відфільтровано (HITL — крок 11)")
+    _safe_print("save_report відфільтровано (HITL — hitl_langgraph.py)")
     _safe_print("=" * 60)
 
 

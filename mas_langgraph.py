@@ -3,9 +3,9 @@
 Патерн: supervisor / router
 Pipeline: START → supervisor ⇄ researcher | analyst | writer → END
 
-На цьому кроці tools викликаються через бізнес-логіку mcp_server (*_payload).
-Повноцінна MCP-інтеграція через MultiServerMCPClient — у кроках 6–7.
-HITL для save_report — у кроці 11.
+Tools викликаються через бізнес-логіку mcp_server (*_payload).
+Stdio MCP-інтеграція через MultiServerMCPClient — у langchain_mcp_agent.py.
+HITL для save_report — у hitl_langgraph.py.
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ def supervisor_node(state: ResearchState) -> dict:
         "messages": [
             AIMessage(
                 content="[supervisor] Pipeline завершено. Звіт готовий "
-                "(збереження — через HITL у кроці 11)."
+                "(збереження — через HITL у hitl_langgraph.py)."
             )
         ],
     }
@@ -185,8 +185,8 @@ def writer_node(state: ResearchState) -> dict:
     """
     Пише структурований аналітичний звіт (ціль: 500+ слів).
 
-    На цьому кроці лише формує текст у state['report'].
-    save_report + HITL — окремо (крок 11).
+    Лише формує текст у state['report'].
+    save_report + HITL — окремо в hitl_langgraph.py.
     """
     llm = make_llm()
     query = _last_user_message(state)
